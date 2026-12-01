@@ -1,0 +1,22 @@
+{
+  "test_accuracy": 0.8888888888888888,
+  "test_macro_f1": 0.8650766219170137,
+  "mean_photo_seconds": 0.014684807666660997,
+  "timing_device": "cuda",
+  "cpu_photo_seconds": 0.043432041233326876,
+  "trained_on_device": "cuda",
+  "epochs_run": {
+    "fine_tune": 15,
+    "classifier": 6
+  },
+  "best_checkpoint": {
+    "phase": "fine_tune",
+    "epoch_in_phase": 14
+  },
+  "test_images": 378,
+  "wrong_test_predictions": 42,
+  "best_validation_f1": 0.9020586651508947,
+  "unsure_threshold": 0.5,
+  "test_coverage_at_threshold": 0.9576719576719577,
+  "test_accuracy_when_answered": 0.9033149171270718
+}

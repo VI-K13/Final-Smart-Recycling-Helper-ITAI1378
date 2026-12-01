@@ -1,0 +1,8 @@
+Item,Value
+Demo examples saved,7
+Examples with a known answer,7
+Correct among those,5
+"Marked ""not sure""",1
+Average time per photo (seconds),0.015
+Training epochs run,21
+Device used,cuda

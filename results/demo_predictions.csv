@@ -1,0 +1,8 @@
+photo,actual_category,predicted_category,confidence,not_sure,correct
+results/demo_examples/photo_20261130_195353_fbab1.png,paper,paper,82.4%,False,True
+results/demo_examples/photo_20261130_195414_e518e.png,paper,cardboard,51.0%,False,False
+results/demo_examples/photo_20261130_195441_68a66.png,metal,metal,71.9%,False,True
+results/demo_examples/photo_20261130_195454_b1c81.png,plastic,plastic,93.0%,False,True
+results/demo_examples/photo_20261130_195525_0c347.png,glass,glass,64.9%,False,True
+results/demo_examples/photo_20261130_195546_fa575.png,plastic,plastic,98.1%,False,True
+results/demo_examples/photo_20261130_195648_9f362.png,trash,paper,43.2%,True,False

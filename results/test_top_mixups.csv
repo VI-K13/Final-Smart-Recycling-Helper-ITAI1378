@@ -1,0 +1,17 @@
+label,predicted_label,mistakes
+cardboard,paper,6
+glass,plastic,6
+plastic,metal,6
+trash,paper,5
+glass,metal,3
+metal,glass,2
+metal,plastic,2
+glass,paper,2
+trash,metal,2
+plastic,glass,2
+paper,metal,1
+cardboard,metal,1
+plastic,trash,1
+paper,plastic,1
+trash,glass,1
+trash,cardboard,1

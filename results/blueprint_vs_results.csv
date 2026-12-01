@@ -1,0 +1,5 @@
+Metric,Blueprint goal,Our result,Goal met
+Test accuracy,≥ 90%,88.89%,False
+Macro F1,≥ 0.85,0.865,True
+Average photo time (cuda),≤ 1 sec,0.015 sec,True
+Average photo time (cpu),≤ 1 sec,0.043 sec,True
