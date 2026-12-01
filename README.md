@@ -105,7 +105,7 @@ During development, we made several improvements based on our testing results. W
 
 We kept the project focused on identifying waste categories instead of developing a physical sorting system. This allowed us to spend more time improving the model and understanding its performance.
 
-Additionally, expanded our original plan by adding security and monitoring features, including login protection, model integrity checks, photo privacy measures, and application usage limits.
+Additionally, the project went beyond the original plan with new security and monitoring features, including login protection, model integrity checks, photo privacy measures, and application usage limits.
 
 ## Security and Monitoring Improvements
 
