@@ -109,3 +109,43 @@ I kept the main structure of our Midterm README and updated it to reflect the co
 **What I Learned**
 
 Good documentation should explain what the project actually does rather than only describe the original plan. I learned how to organize technical information in a way that makes the project easier to understand and navigate.
+
+
+
+## Tien Manh Nguyen
+
+### Entry 1. Understanding the Model and Preparing the Demo
+
+**AI Tool**
+
+ChatGPT
+
+**Purpose**
+
+I used ChatGPT to help understand parts of our EfficientNet-B0 implementation, including transfer learning, fine-tuning, and the six-class classification layer. I also used it to brainstorm ways to explain the project during our final demo.
+
+**What I Kept or Changed**
+
+I kept some explanations and presentation suggestions to help organize my demo. I reviewed the actual Google Colab code and used our application's real prediction results and screenshots rather than relying on AI-generated examples.
+
+**What I Learned**
+
+I learned how to explain our model architecture in simpler terms and connect the technical implementation to the actual application. It also helped me understand how to present successful predictions and model limitations honestly.
+
+### Entry 2. Preparing and Explaining Application Tests
+
+**AI Tool**
+
+ChatGPT
+
+**Purpose**
+
+I used ChatGPT to help organize the testing section of our final demonstration. It suggested using different everyday objects, such as plastic bottles, cardboard boxes, metal cans, and glass bottles, along with an unrelated image to demonstrate the model's limitations.
+
+**What I Kept or Changed**
+
+I used the suggested testing approach with our actual Gradio application. I kept the real prediction results and confidence scores, including uncertain predictions, instead of changing results to make the model appear more accurate.
+
+**What I Learned**
+
+I learned that testing an image classifier requires more than showing successful examples. Testing unfamiliar images and reviewing confidence scores helps demonstrate where a model performs well and where it still has limitations.
