@@ -216,6 +216,3 @@ github.com/garythung/trashnet
 PyTorch. EfficientNet B0. Torchvision Documentation.
 
 docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
-PyTorch. EfficientNet B0. Torchvision Documentation.
-
-docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
