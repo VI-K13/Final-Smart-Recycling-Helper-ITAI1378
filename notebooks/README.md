@@ -12,6 +12,8 @@ We used transfer learning with EfficientNet B0 to recognize six waste categories
 
 We also added a confidence threshold so the application could recognize when it was uncertain about a prediction.
 
+This section now includes an optional cell that loads our saved model checkpoint. It helps us start a live demonstration without repeating the training process. The cell is turned off by default, so it does not affect a normal full run of the notebook.
+
 ## Section 3. Model Evaluation
 
 We tested the final model on 378 images and compared the results with our Midterm Blueprint targets. This section includes accuracy, macro F1 score, inference time, a confusion matrix, and examples of incorrect predictions.
@@ -49,6 +51,25 @@ Rather than changing the project into a more complicated system, we kept our ori
 ## Running the Notebook
 
 We developed the project in Google Colab using Python, PyTorch, Torchvision, and Gradio. The notebook contains the code and instructions needed to prepare the data, train the model, evaluate its performance, and launch the application.
+
+### Full Training and Evaluation
+
+For a complete run, leave `USE_SAVED_MODEL = False`, which is the default setting. Run the notebook from the beginning with a GPU runtime to prepare TrashNet, train the model, evaluate its performance, and export the results. The optional checkpoint-loading cell will skip itself.
+
+### Quick Gradio Demonstration With Our Saved Model
+
+We can reuse our trained EfficientNet B0 model without repeating the training process. The `models/` folder in the main repository contains the files needed for this shortcut.
+
+1. Open the updated notebook in Google Colab and select a GPU runtime if available.
+2. Upload `efficientnet_b0_trashnet_best.pth` and `efficientnet_b0_trashnet_best.sha256` into Colab's `/content/` folder.
+3. Run the workspace setup cell in Section 1, followed by the PyTorch setup and image transformations cells in Section 2.
+4. Change the optional loading cell to `USE_SAVED_MODEL = True` and run it. The cell verifies the model fingerprint and loads our trained checkpoint.
+5. Skip the remaining dataset, training, and evaluation cells. Run the Gradio setup, prediction, and interface cells in Section 4, then the security and launch cells in Section 4b.
+6. Open the Gradio link, sign in, and upload a photo to see the prediction.
+
+For this quick demonstration, do not use **Run all**. The optional switch only controls its own cell and does not automatically skip the training cells below it. The Usage Report and final export cells also depend on variables from the full training and evaluation run, so we skip them during a fresh demo-only session.
+
+Loading the saved checkpoint does not change our original training process or reported evaluation results. We also do not need to download the full TrashNet dataset just to classify new photos.
 
 ## What We Learned
 
