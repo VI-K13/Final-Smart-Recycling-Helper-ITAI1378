@@ -1,39 +1,45 @@
 # Results
 
-This folder contains the results of our Smart Recycling Helper project. It includes information about dataset preparation, model training, final evaluation, and predictions from our Gradio application. These files help us understand how well the classifier performs and where it still makes mistakes.
+This folder contains the results from our Smart Recycling Helper project, including dataset preparation, model training, final evaluation, and predictions from the Gradio application. We kept the original results so we can review both successful predictions and mistakes.
 
 ## Final Model Performance
 
-We evaluated our final EfficientNet B0 model using 378 test images that it had not seen during training. The model correctly classified 336 images and made 42 incorrect predictions. It achieved 88.89% accuracy, a macro F1 score of 0.865, and an average GPU inference time of 0.015 seconds per image.
+We evaluated our final EfficientNet B0 model on 378 held-out test images. It correctly classified 336 images and made 42 incorrect predictions, reaching **88.89% test accuracy**, a **0.865 macro F1 score**, and an average **0.015 seconds per image on a GPU**. The model met two of the three targets from our Midterm Blueprint.
 
-The file `final_metrics.json` contains our final evaluation metrics, while `blueprint_vs_results.csv` compares these results with the goals from our Midterm Blueprint.
+- `final_metrics.json` records our final metrics.
+- `blueprint_vs_results.csv` compares our Blueprint goals with the final results.
 
 ## Evaluation Results
 
-The file `test_confusion_matrix.png` shows which waste categories the model recognized correctly and which ones it confused.
-
-The file `test_classification_report.csv` contains precision, recall, and F1 scores for each category. We also included `test_predictions.csv`, `test_prediction_examples.png`, and `test_top_mixups.csv` to examine individual predictions and common mistakes.
+- `test_confusion_matrix.png` shows which waste categories the model confused.
+- `test_classification_report.csv` includes precision, recall, and F1 scores for each category.
+- `test_predictions.csv` contains the individual held-out test predictions.
+- `test_prediction_examples.png` shows example predictions visually.
+- `test_top_mixups.csv` summarizes common mistakes.
+- `unsure_threshold_validation.csv` records the confidence-threshold evaluation.
 
 ## Training Results
 
-The files `training_curves.png` and `training_history.csv` show how our model performed during training. These results helped us understand the learning process and compare model performance.
-
-We included `unsure_threshold_validation.csv` to document our confidence threshold evaluation.
+- `training_curves.png` shows how training and validation performance changed.
+- `training_history.csv` records the training history.
 
 ## Dataset Preparation
 
-The files `class_distribution.png` and `split_counts.csv` show how we organized the TrashNet dataset. We also included duplicate checks, image quality information, and dataset examples to document our preparation process.
+- `class_distribution.png` and `split_counts.csv` describe the class distribution and dataset splits.
+- `dataset_examples.png` provides sample TrashNet images.
+- `image_quality_report.csv` records image checks.
+- `exact_duplicates.csv` and `cross_label_conflicts.csv` document duplicate and conflicting-label checks.
 
-These files help explain why we excluded six images with conflicting labels before creating our final dataset.
+We excluded six images with conflicting labels and used the remaining 2,521 images in our final dataset.
 
-## Application Testing
+## Gradio Application Testing
 
-The file `demo_predictions.csv` records predictions from our Gradio application. The `demo_examples` folder contains photos we used to test the classifier with real inputs.
+- `demo_predictions.csv` records our seven manually labeled demonstration tests, including predicted categories, confidence scores, and whether the model was unsure.
+- [`demo/`](demo/) contains the seven corresponding example photos under descriptive filenames, as well as additional demonstration images.
+- `usage_report.csv` summarizes the original saved-demo session.
 
-We included `usage_report.csv` to summarize saved examples and application testing results. These records help us examine successful predictions, incorrect classifications, and uncertain results.
+The seven rows in `demo_predictions.csv` refer to the descriptive filenames inside `results/demo/`. These are the same original example images from our test session. They have not been relabeled or evaluated again.
 
 ## What We Learned
 
-Our final model met two of the three targets from the Blueprint. Although accuracy remained slightly below our original goal of 90%, the model improved from 86.24% to 88.89%.
-
-The results showed that similar materials can confuse the classifier, especially in categories with fewer training examples. By keeping both successful and incorrect predictions, we gained a clearer understanding of the model's strengths and limitations.
+Our final accuracy improved from 86.24% to 88.89%, although it remained slightly below our 90% goal. Similar-looking materials and the smaller Trash category were challenging. We kept examples of both successful and incorrect predictions because they help us understand the model's limitations, especially on photos that look different from the TrashNet dataset.
