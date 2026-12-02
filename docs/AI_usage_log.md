@@ -149,3 +149,41 @@ I used the suggested testing approach with our actual Gradio application. I kept
 **What I Learned**
 
 I learned that testing an image classifier requires more than showing successful examples. Testing unfamiliar images and reviewing confidence scores helps demonstrate where a model performs well and where it still has limitations.
+
+## Abraham Barreto
+
+### Entry 1. Implementing Identity and Access Control
+
+**AI Tool**
+
+Claude
+
+**Purpose**
+
+I used Claude to help implementing a login access page, and system managed identity for workspace with minimum required permissions
+
+**What I Kept or Changed**
+
+I changed authentication with RBAC control, instead of a single panel adding the password and user bar with a data collection which knows which user is
+
+**What I Learned**
+
+I learned how to implement an Identity and Access control to a model using RBAC control with the help of claude guiding me.
+
+### Entry 2. Understanding Code errors and Organizing.
+
+**AI Tool**
+
+Claude
+
+**Purpose**
+
+I used Claude to help organize the code of our final product. It suggested using a skill to organize the code and reviewing all the mistakes it occurs at the moment where the Model tries to predict animals, cables, etc... 
+
+**What I Kept or Changed**
+
+I used the suggested testing approach with our skill, I kept the main source code but only taking out the trash code and organizing while Claude guided me step by step on which things not to take out since it could've affect on the model itself
+
+**What I Learned**
+
+I learned that organizing code is more important at the time when it come to testing, having lot of things mixed up could result in mistakes we could make without knowing what really we could have done.
