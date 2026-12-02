@@ -149,7 +149,11 @@ The main project description, workflow, results, limitations, and documentation.
 
 `notebooks/`
 
-The Google Colab notebooks containing our model training, testing, and application development.
+The Google Colab notebook containing our model training, testing, Gradio application, and optional saved-model loading cell.
+
+`models/`
+
+The trained model checkpoint `efficientnet_b0_trashnet_best.pth` and its SHA256 fingerprint `efficientnet_b0_trashnet_best.sha256`.
 
 `requirements.txt`
 
@@ -169,11 +173,17 @@ The final evaluation results, confusion matrix, charts, and sample predictions.
 
 ## How to Run the Project
 
-Our project uses Google Colab for development and testing. The notebooks contain the code for preparing the dataset, training and evaluating the model, and running the Gradio application.
+Our project uses Google Colab for development and testing. The notebook contains the code for preparing the dataset, training and evaluating the model, and running the Gradio application. We can run it in two ways.
 
-To reproduce the work, open the project notebook in Google Colab and install the required libraries from `requirements.txt`. Make sure the dataset and model checkpoint paths match your environment, then follow the notebook instructions. Once the application starts, open the Gradio interface and upload a photo to receive a prediction.
+**Full training**
 
-The trained checkpoint allows the application to perform inference without repeating the full training process.
+Open the notebook in Google Colab and leave `USE_SAVED_MODEL = False`. The optional checkpoint-loading cell will skip itself, and we can run the original data preparation, training, evaluation, and application steps as usual. The required Python libraries are listed in `requirements.txt`.
+
+**Quick demonstration with our trained model**
+
+Download the `.pth` and `.sha256` files from the `models/` folder and upload both to the Google Colab Files panel. Set `USE_SAVED_MODEL = True` in the optional cell. Run the workspace setup, PyTorch setup, image transformations, and saved-model loading cells. Then skip the remaining training and evaluation cells and run Sections 4 and 4b to start Gradio. Upload a photo through the app to see a prediction and confidence score.
+
+The optional cell does not change our original training results. It only reloads the model we already trained. Choosing `USE_SAVED_MODEL = True` does **not** automatically skip later training cells, so we do not use **Run all** for the quick demonstration.
 
 ## Team Contributions
 
@@ -203,6 +213,9 @@ Thung, Gary, and Mindy Yang. TrashNet. GitHub.
 
 github.com/garythung/trashnet
 
+PyTorch. EfficientNet B0. Torchvision Documentation.
+
+docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
 PyTorch. EfficientNet B0. Torchvision Documentation.
 
 docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
