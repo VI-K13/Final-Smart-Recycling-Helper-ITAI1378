@@ -152,7 +152,7 @@ I learned that testing an image classifier requires more than showing successful
 
 ## Abraham Barreto
 
-### Entry 1. Implementing Identity and Access Control
+### Entry 1. Exploring Login Protection and Access Control
 
 **AI Tool**
 
@@ -160,15 +160,15 @@ Claude
 
 **Purpose**
 
-I used Claude to help implementing a login access page, and system managed identity for workspace with minimum required permissions
+I used Claude to understand how login protection and access control could work in our Gradio application. It helped me explore ways to limit access to the shared demonstration.
 
 **What I Kept or Changed**
 
-I changed authentication with RBAC control, instead of a single panel adding the password and user bar with a data collection which knows which user is
+Our final application uses a simple username and password instead of a full role-based access control system. The notebook can retrieve a password from Google Colab Secrets or ask for a temporary one. We focused on basic authentication because it was more practical for our classroom project.
 
 **What I Learned**
 
-I learned how to implement an Identity and Access control to a model using RBAC control with the help of claude guiding me.
+I learned that password authentication and role-based access control are different. Authentication checks whether someone can access an application, while RBAC assigns different permissions to different users. Our project uses basic authentication rather than separate user roles.
 
 ### Entry 2. Understanding Code errors and Organizing.
 
@@ -182,7 +182,7 @@ I used Claude to help organize the code of our final product. It suggested using
 
 **What I Kept or Changed**
 
-I used the suggested testing approach with our skill, I kept the main source code but only taking out the trash code and organizing while Claude guided me step by step on which things not to take out since it could've affect on the model itself
+I reviewed Claude's suggestions for organizing the notebook and removing unnecessary code. We kept the important training and prediction functions so the model would continue to recognize all six waste categories.
 
 **What I Learned**
 
