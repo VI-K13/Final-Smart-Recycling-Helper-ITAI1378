@@ -1,218 +1,186 @@
 # Smart Recycling Helper
 
-**ITAI 1378 Computer Vision and AI**
-
-**Final Project | The Build**
+**ITAI 1378 Computer Vision and AI**  
+**Final Project | The Build**  
+**Project Tier | Tier 1 – Core Project**
 
 ## Team Members
-Abraham Barreto
 
-Tien Manh Nguyen
+- Abraham Barreto
+- Tien Manh Nguyen
+- Viktoriya Kurmisheva
 
-Viktoriya Kurmisheva
+## Project Overview
 
-## Project Tier
+Smart Recycling Helper is a computer vision proof of concept that classifies a photo of one waste item into six categories: **cardboard, glass, metal, paper, plastic, or trash**. We wanted to explore whether an image classifier could make it easier for people to identify materials that sometimes look similar.
 
-**Tier 1 Core Project**
+We built the system using a pretrained EfficientNet B0 model and a Gradio interface. Users can upload a photo and see the predicted category and its confidence score. If the model's highest confidence score is below 50%, the application displays **"Not sure"** instead of confidently naming a category.
 
-Our project focuses on one main computer vision task. We built an image classification system that identifies the waste category of a single item from a photo. The goal was to create a working proof of concept rather than a complete automated recycling system.
+Our project recognizes the visual category of an item. It does **not** determine whether a local recycling program accepts that item, and it does not control a physical sorting machine.
 
-## Problem Statement
+## How the Application Works
 
-Sorting waste can sometimes be confusing because different materials look similar. People may have trouble identifying whether an item belongs to the cardboard, glass, metal, paper, plastic, or trash category. This can make waste sorting more difficult, especially when people need to identify many items. Our project explores how computer vision could make the identification process easier.
+1. A user uploads a photo of a single waste item to the Gradio application.
+2. The application converts the image to RGB, resizes it to **224 × 224 pixels**, and applies ImageNet normalization.
+3. Our trained EfficientNet B0 model calculates scores for all six categories.
+4. The application displays the category with the highest score and its confidence.
+5. If the highest confidence is below **50%**, it displays **"Not sure"**.
 
-## Solution Overview
-
-Smart Recycling Helper uses a trained EfficientNet B0 model to recognize six common waste categories. Users can upload a photo through our Gradio application, and the system will predict the material and display its confidence score. If the highest confidence falls below 50%, the application shows "Not sure" instead of presenting a confident prediction.
-
-Our application only identifies the visual category of an item. It does not determine whether a local recycling program accepts that item, since recycling rules can vary by location.
-
-## How the System Works
-
-Our application follows a simple process from image upload to prediction.
-
-1. The user uploads a photo of one waste item through Gradio.
-2. The application resizes the image to 224 × 224 pixels and normalizes it.
-3. The trained EfficientNet B0 model analyzes the image.
-4. The model calculates prediction scores for all six categories.
-5. The application selects the category with the highest score and displays the result.
-6. If the highest confidence is below 50%, the application displays "Not sure."
-
-This process allows users to test the classifier without working directly with Python code.
+This interface makes it possible to test the model without writing or running prediction code manually.
 
 ## Technical Approach
 
-We used image classification with a convolutional neural network to recognize different waste materials. Our model uses EfficientNet B0, which already has pretrained weights from a large image dataset. Instead of building a completely new model, we used transfer learning to adapt it to our six waste categories.
+We used **transfer learning** with EfficientNet B0, a convolutional neural network pretrained on ImageNet. Rather than creating a model from scratch, we replaced its final classifier with a six-category output layer and trained it for our TrashNet dataset.
 
-We developed and tested the system with Python, PyTorch, Torchvision, and Google Colab. We used Gradio to create a simple application where users can upload images and view predictions. The project runs as a proof of concept and does not control a physical sorting machine.
+We developed the project in **Python** using **PyTorch**, **Torchvision**, **Google Colab**, and **Gradio**. We used training augmentation to help the model learn from more varied examples, while validation and test images followed a consistent preprocessing process. During training, we monitored validation performance and saved the best checkpoint instead of automatically using the final epoch.
 
 ## Dataset and Preparation
 
-We used the TrashNet dataset created by Gary Thung and Mindy Yang. The original dataset contains 2,527 images organized into six categories.
+We used the [TrashNet dataset](https://github.com/garythung/trashnet) created by Gary Thung and Mindy Yang. The original dataset contains **2,527 images** across six categories.
 
-**Dataset source**
+Before splitting the dataset, we checked image quality and used SHA256 hashes to identify exact duplicate files with conflicting category labels. We excluded **six images** involved in those conflicts, leaving **2,521 images** for training and evaluation.
 
-github.com/garythung/trashnet
+### Dataset Split
 
-**Waste categories**
+| Split | Images | Approximate share |
+| --- | ---: | ---: |
+| Training | 1,765 | 70% |
+| Validation | 378 | 15% |
+| Testing | 378 | 15% |
+| **Total** | **2,521** | **100%** |
 
-Cardboard, Glass, Metal, Paper, Plastic, and Trash.
+We used training images to learn the classification task, validation images to monitor performance and choose the best model, and the held-out test set for final evaluation. We applied image augmentation only to the training set.
 
-Before training, we checked the dataset for image problems and duplicate conflicts. We excluded six images because they had conflicting labels, leaving 2,521 images for our project. We then divided the cleaned dataset into separate training, validation, and testing groups.
+## Training and Improvements
 
-## Dataset Split
+We trained the model in two stages.
 
-| Dataset    | Images | Percentage |
-| ---------- | ------ | ---------- |
-| Training   | 1,765  | 70%        |
-| Validation | 378    | 15%        |
-| Testing    | 378    | 15%        |
-| Total      | 2,521  | 100%       |
+1. **Classifier training – 6 epochs.** We froze EfficientNet B0's pretrained feature layers and trained the new six-category classifier.
+2. **Fine-tuning – 15 epochs.** We unfroze the last two feature blocks and continued training the classifier while making smaller, careful adjustments to the pretrained features.
 
-We used training images to teach the model and validation images to monitor its performance and guide improvements. We kept the test images separate until the final evaluation. We applied image augmentation only during training to help the model learn from more varied examples.
+Our first training version reached **86.24% test accuracy**. After reviewing the training behavior, we improved the configuration. We gave the classifier more time to learn, kept frozen layers' BatchNorm statistics from changing during fine-tuning, corrected the early-stopping logic so the two stages had separate stopping conditions, and used gradual learning-rate adjustments.
 
-## Model Training
+The updated model reached **88.89% test accuracy**. We made several changes together, so we cannot attribute the full improvement to any one change.
 
-We trained our EfficientNet B0 classifier in two stages using transfer learning. The final training process included 21 epochs, and we selected the best model checkpoint based on validation performance. We used six output categories to match the waste labels in TrashNet.
+We used class-weighted loss to give mistakes involving less common categories more attention. We saved the best-performing model checkpoint based on validation macro F1, rather than assuming the last epoch was the best one.
 
-Our first model reached 86.24% accuracy. After additional training and improvements, the final version reached 88.89% accuracy on the test dataset. Although we did not reach every target from our Blueprint, the improved model showed that our approach could recognize most of the test images correctly.
+## Final Results
 
-## Results and Evaluation
+We evaluated our final model on **378 held-out test images** and compared the results with our Midterm Blueprint goals.
 
-We evaluated the final model using 378 images that it had not seen during training. We compared the results with the targets we established in our Midterm Blueprint.
+| Metric | Blueprint goal | Final result | Status |
+| --- | --- | --- | --- |
+| Test accuracy | At least 90% | **88.89%** | Below goal |
+| Macro F1 | At least 0.85 | **0.865** | Met |
+| GPU inference time | At most 1 second per image | **0.015 seconds per image** | Met |
 
-| Metric             | Blueprint Goal   | Final Result  | Status       |
-| ------------------ | ---------------- | ------------- | ------------ |
-| Test Accuracy      | At least 90%     | 88.89%        | Below target |
-| Macro F1 Score     | At least 0.85    | 0.865         | Target met   |
-| GPU Inference Time | At most 1 second | 0.015 seconds | Target met   |
+The model classified **336 of 378** test images correctly and made **42 mistakes**. We met two of our three original targets. Our accuracy improved from the first version but remained slightly below the 90% goal.
 
-The model correctly classified 336 images and made 42 incorrect predictions. We met two of our three original targets, including the macro F1 score and GPU inference time. Our final accuracy remained slightly below the 90% goal, but it improved compared with the first version.
+We examined the confusion matrix, individual class metrics, and incorrect predictions to better understand these results. **Trash was the hardest category**, with a recall of approximately **57.1%**. Some paper and cardboard images were also difficult to distinguish because of their similar visual features.
 
-We used a confusion matrix and individual class scores to understand where the model struggled. The Trash category was especially difficult, with a recall of approximately 57.1%. Some materials shared similar visual features, which made them harder for the model to distinguish.
+The GPU inference measurement reflects our test environment, not a promise that every user or computer will receive the same response time.
 
-## Application Testing
+### Testing the Gradio Application
 
-After training, we created a Gradio interface to test the model using uploaded photos. The application displays a predicted category and its confidence score, allowing users to see how the classifier responds to different materials.
+We tested the interface using photos of common items, including bottles, cans, paper, and other objects. We saved example predictions in [`results/demo_predictions.csv`](results/demo_predictions.csv) and kept demonstration images in [`results/demo/`](results/demo/).
 
-We tested the interface with several manually labeled images and documented both successful predictions and mistakes. Some examples showed that the model could confuse visually similar materials or struggle when photos looked different from the original dataset. These results helped us understand the limitations of our application.
+Not every prediction was correct. For example, the model classified one paper photo as cardboard with **51.0% confidence**, and it marked another unfamiliar image as **"Not sure"**. We included these examples because understanding mistakes is part of evaluating the system honestly.
 
-## What Changed From Our Midterm Blueprint
+## Changes From the Midterm Blueprint
 
-Our original Blueprint proposed using EfficientNet B0 with transfer learning, the TrashNet dataset, and a simple image classification workflow. We followed this overall plan and successfully built the application we described.
+We kept our original Tier 1 scope, the TrashNet dataset, and the EfficientNet B0 transfer-learning approach. Our main goal stayed the same: build an image classifier for six waste categories and demonstrate it through an application.
 
-During development, we made several improvements based on our testing results. We removed images with conflicting labels, trained and improved the classifier, and created a Gradio interface for easier interaction. We added a confidence threshold so the application could display "Not sure" when the model was uncertain.
+During development, we improved dataset cleaning, adjusted the training process, evaluated the model with multiple metrics, and added the 50% confidence threshold. We also went beyond the original plan by adding basic security and monitoring features to the Gradio demonstration.
 
-We kept the project focused on identifying waste categories instead of developing a physical sorting system. This allowed us to spend more time improving the model and understanding its performance.
+## Security and Monitoring
 
-Additionally, the project went beyond the original plan with new security and monitoring features, including login protection, model integrity checks, photo privacy measures, and application usage limits.
+We took inspiration from a Microsoft guest presentation about security and applied a few practical ideas to our classroom application.
 
-## Security and Monitoring Improvements
+- **Password-protected Gradio link.** The app requires a username and password when it creates a public share link. The default username is `recycler`.
+- **Password handling.** The notebook looks for credentials in Google Colab Secrets. If a password is not available, it securely asks us to enter a temporary one for that session rather than hardcoding it in the notebook.
+- **Model integrity check.** We saved a SHA256 fingerprint alongside the trained `.pth` checkpoint and verify that the file matches its recorded fingerprint.
+- **Photo privacy.** The code removes hidden EXIF metadata from saved demonstration images.
+- **Upload and queue limits.** The application limits uploads to **10 MB** and the request queue to **20**.
+- **Security checklist and usage report.** The notebook checks key settings before launch and summarizes stored demonstration results and usage information.
 
-We added several security and monitoring features to make our Smart Recycling Helper application more reliable and safer to use. We took inspiration from the Microsoft guest presentation about security and adapted some of those ideas to our Google Colab project. Since our application is a classroom proof of concept, we focused on practical improvements rather than building a complete security system.
-
-We added password protection to the Gradio application so users need login information to access the shared interface. We used Google Colab Secrets to keep the password out of the notebook code. The application checks for the required password before creating a shared link.
-
-We also added a SHA256 fingerprint to check the integrity of our trained model. This helps us detect unexpected changes to the model file. To improve photo privacy, we added a function that removes hidden EXIF information from saved demonstration images. Some photos can contain additional details about the device or location where someone took them.
-
-Moreover, we limited photo uploads to 10 MB and set a maximum queue size of 20 requests. We created a security checklist to review important application settings before launch. We added a usage report to summarize saved examples, predictions, and uncertain results.
-
-These additions helped us understand that creating an AI application involves more than training a model. We learned to consider user access, photo privacy, model integrity, and application monitoring. Although these features do not make our project completely secure, they gave us experience with important security practices.
+These features provide basic safeguards for a classroom project. They do not constitute a complete production security system, and our application does **not** implement role-based access control (RBAC).
 
 ## Challenges and Limitations
 
-One challenge involved preparing the dataset. We found images with conflicting labels and removed them before dividing the data. This helped us avoid using the same visual content under different category labels.
+Our first challenge was cleaning the dataset. We found conflicting duplicate labels and excluded the affected images rather than guessing which labels were correct. We also had to troubleshoot training behavior so frozen layers and early stopping worked as intended.
 
-Another challenge was recognizing similar materials. Some images were difficult even for the trained model, especially when different categories shared similar colors or shapes. The Trash category remained one of the weakest classes in our final evaluation.
+A second challenge involved visually similar materials and the small number of examples in some classes. The Trash category remained difficult for the final model. We also observed that unfamiliar backgrounds, lighting, angles, and objects could lead to incorrect or uncertain predictions.
 
-We noticed another limitation when testing photos outside the original TrashNet dataset. Different backgrounds, lighting conditions, and camera angles could affect predictions. Although our model performed well on the held out test images, that result does not guarantee the same accuracy on every real world photo.
+Our test results measure performance on the TrashNet test split. They do not guarantee the same accuracy for every real-world photo. The application predicts a material category, not local recycling eligibility.
 
 ## Lessons Learned
 
-This project helped us understand how much work goes into building a computer vision application beyond choosing a model. We learned how to prepare a dataset, use transfer learning, train and evaluate a classifier, and connect a trained model to a working interface.
+This project showed us that building a computer vision application involves much more than choosing a neural network. We learned to clean a dataset, use transfer learning, monitor validation metrics, troubleshoot training, test unfamiliar images, and connect a trained model to an application.
 
-We learned that accuracy alone does not explain everything about a model. Examining the confusion matrix, macro F1 score, and mistakes gave us a better understanding of its strengths and weaknesses. We also saw why testing with real photos matters, since a model can behave differently outside its original dataset.
+We also learned why accuracy is not enough by itself. Macro F1, class-level recall, the confusion matrix, and examples of wrong predictions helped us explain the model's strengths and weaknesses. Finally, we practiced documenting our decisions and considering security and privacy while building an AI application.
 
 ## Future Improvements
 
-With more time, we would like to collect additional images with different backgrounds, lighting conditions, and camera angles. We could use these images to improve the model's ability to recognize objects in more realistic situations. We would pay special attention to the Trash category and other materials that the classifier often confuses.
+With more time, we would collect more real-world photos with varied backgrounds and lighting, especially for categories that the model finds difficult. We would also improve the explanations shown for uncertain predictions and test the system with a wider range of objects.
 
-We would also like to improve how the application explains uncertain predictions. In the future, we could explore connecting the classifier to a system that provides local recycling guidance. However, that would require additional information beyond visual material recognition.
+A future version could add local recycling guidance, but that would require reliable location-specific recycling information. It is outside the scope of our current classifier.
 
 ## Repository Contents
 
-The repository will contain the following files and folders as we complete the final submission.
+| Path | Contents |
+| --- | --- |
+| [`README.md`](README.md) | Project overview, methods, results, limitations, and instructions |
+| [`notebooks/`](notebooks/) | Google Colab notebook and notebook instructions |
+| [`models/`](models/) | Saved EfficientNet B0 checkpoint and SHA256 fingerprint |
+| [`requirements.txt`](requirements.txt) | Python dependencies |
+| [`docs/`](docs/) | Final presentation PDF, Canva link, and AI usage log |
+| [`results/`](results/) | Metrics, charts, confusion matrix, prediction records, and demo images |
 
-`README.md`
-
-The main project description, workflow, results, limitations, and documentation.
-
-`notebooks/`
-
-The Google Colab notebook containing our model training, testing, Gradio application, and optional saved-model loading cell.
-
-`models/`
-
-The trained model checkpoint `efficientnet_b0_trashnet_best.pth` and its SHA256 fingerprint `efficientnet_b0_trashnet_best.sha256`.
-
-`requirements.txt`
-
-The Python libraries needed to run the project.
-
-`docs/`
-
-The presentation PDF and project documentation.
-
-`docs/AI_usage_log.md`
-
-Our record of how we used AI assistance, which suggestions we accepted or changed, and what we learned.
-
-`results/`
-
-The final evaluation results, confusion matrix, charts, and sample predictions.
+The trained checkpoint is [`models/efficientnet_b0_trashnet_best.pth`](models/efficientnet_b0_trashnet_best.pth), and the corresponding fingerprint is [`models/efficientnet_b0_trashnet_best.sha256`](models/efficientnet_b0_trashnet_best.sha256).
 
 ## How to Run the Project
 
-Our project uses Google Colab for development and testing. The notebook contains the code for preparing the dataset, training and evaluating the model, and running the Gradio application. We can run it in two ways.
+We developed and tested the notebook in Google Colab. See [`notebooks/README.md`](notebooks/README.md) for more detailed instructions.
 
-**Full training**
+### Option 1 – Full Training and Evaluation
 
-Open the notebook in Google Colab and leave `USE_SAVED_MODEL = False`. The optional checkpoint-loading cell will skip itself, and we can run the original data preparation, training, evaluation, and application steps as usual. The required Python libraries are listed in `requirements.txt`.
+1. Open [`notebooks/FP_FishVision_ITAI1378.ipynb`](notebooks/FP_FishVision_ITAI1378.ipynb) in Google Colab.
+2. Select a GPU runtime if one is available.
+3. Leave `USE_SAVED_MODEL = False`, its default setting.
+4. Run the notebook normally to prepare the dataset, train the model, evaluate the results, and launch the app.
 
-**Quick demonstration with our trained model**
+### Option 2 – Quick Demo With Our Saved Model
 
-Download the `.pth` and `.sha256` files from the `models/` folder and upload both to the Google Colab Files panel. Set `USE_SAVED_MODEL = True` in the optional cell. Run the workspace setup, PyTorch setup, image transformations, and saved-model loading cells. Then skip the remaining training and evaluation cells and run Sections 4 and 4b to start Gradio. Upload a photo through the app to see a prediction and confidence score.
+1. Download the `.pth` and `.sha256` files from [`models/`](models/) and upload them into Colab's `/content/` folder.
+2. Run the workspace setup, PyTorch setup, and image transformation cells.
+3. Set `USE_SAVED_MODEL = True` in the optional model-loading cell and run that cell. It verifies the fingerprint and restores the trained weights.
+4. **Manually skip** the remaining dataset, training, and evaluation cells.
+5. Run the Gradio setup and application cells in Section 4, followed by the security and launch cells in Section 4b.
+6. Open the generated Gradio link and sign in with the demo credentials. Upload an image smaller than 10 MB to test the classifier.
 
-The optional cell does not change our original training results. It only reloads the model we already trained. Choosing `USE_SAVED_MODEL = True` does **not** automatically skip later training cells, so we do not use **Run all** for the quick demonstration.
+**Important:** `USE_SAVED_MODEL = True` controls only the optional loading cell. It does not automatically skip the later training cells, so do **not** use **Run all** for a demo-only session. The usage report and export cells also require variables created during a full training and evaluation run, so skip them during a fresh quick demo.
 
 ## Team Contributions
 
-During the Midterm, Viktoriya prepared the first three proposal slides and created the GitHub repository. Abraham prepared slides 4 and 5, while Tien worked on slides 6 through 8.
+For the Midterm presentation, Viktoriya prepared slides 1–3 and created the GitHub repository, Abraham prepared slides 4–5, and Tien worked on slides 6–8.
 
-For the Final Project presentation, Tien is responsible for slides 1 through 4, Viktoriya prepared slides 5 through 7, and Abraham is responsible for slides 8 through 10.
+For the Final Project presentation, Tien prepared slides 1–4, Viktoriya prepared slides 5–7, and Abraham prepared slides 8–10.
 
 ## AI Usage
 
-We used AI assistance during the project for explanations, coding support, troubleshooting, and documentation. We reviewed the suggestions and tested the application to understand whether the proposed solutions worked.
+We used AI tools for explanations, coding support, troubleshooting, testing ideas, presentation planning, and documentation. We reviewed the suggestions, checked them against our actual code and results, and decided which changes to keep.
 
-We will document specific examples of this assistance in `docs/AI_usage_log.md`. The log will explain what tools we used, what we changed, and what we learned during development.
+Our completed [`AI Usage Log`](docs/AI_usage_log.md) includes individual entries from **Viktoriya Kurmisheva, Tien Manh Nguyen, and Abraham Barreto**. Each member describes the tools they used, their decisions, and what they learned.
 
-## Live Demonstration
+## Presentation and Live Demonstration
 
-We will present Smart Recycling Helper live in class and demonstrate how the application works with real images. The demonstration will show the uploaded input, the model's prediction, and the displayed confidence score. We will also discuss an example where the classifier makes a mistake and explain what may have caused it.
+Our [final presentation and documentation](docs/) explain the model, our development process, and the results. We will demonstrate the Gradio application with real uploaded photos, including a successful prediction and a case that shows its limitations.
 
 ## Project Status
 
-Our team completed the main proof of concept, trained the six category classifier, evaluated its performance, and created a working Gradio application. We have recorded the final results and identified the model's limitations.
-
-The remaining work focuses on completing our documentation, preparing the final presentation, and organizing the GitHub repository for submission.
+**Completed proof of concept.** Our team prepared the dataset, trained and evaluated EfficientNet B0, saved the best model checkpoint, built the Gradio application, added basic security and monitoring checks, and organized the final notebook, results, presentation, and AI usage log in this repository.
 
 ## References
 
-Thung, Gary, and Mindy Yang. TrashNet. GitHub.
-
-github.com/garythung/trashnet
-
-PyTorch. EfficientNet B0. Torchvision Documentation.
-
-docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
+- Thung, Gary, and Mindy Yang. [TrashNet](https://github.com/garythung/trashnet). GitHub.
+- PyTorch. [EfficientNet B0 — Torchvision Documentation](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html).
